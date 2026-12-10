@@ -2,10 +2,12 @@
 
 const { createRepositories } = require("./persistence/repositories");
 const { createApplication } = require("./application");
+const { seedAccounts } = require("./application/seedAccounts");
 const { createServer } = require("./interface/server");
 
 async function main() {
   const repositories = await createRepositories();
+  await seedAccounts(repositories);
   const app = createApplication(repositories);
   const port = Number(process.env.PORT) || 3000;
   const server = createServer(app);

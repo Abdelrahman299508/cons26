@@ -1,17 +1,19 @@
 "use strict";
 
 const rules = require("../domain/rules");
+const { makeLoadActor, actorMissing } = require("./actor");
 
-function makeAddComment({ members, tasks, comments }) {
-  return async function addComment({ actorId, taskId, text, time }) {
+function makeAddComment({ members, tasks, comments, users }) {
+  const loadActor = makeLoadActor({ members, users });
+  return async function addComment({ actorId, userId, taskId, text, time }) {
     const task = await tasks.findById(taskId);
     if (!task) {
       return { ok: false, error: "Task not found" };
     }
 
-    const author = await members.findById(actorId);
+    const author = await loadActor({ actorId, userId, projectId: task.projectId });
     if (!author) {
-      return { ok: false, error: "Member not found" };
+      return actorMissing(userId);
     }
 
     const result = rules.addComment({ task, author, text, time });

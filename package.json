@@ -4,7 +4,7 @@
   "description": "Task and project management beta",
   "scripts": {
     "start": "node src/main.js",
-    "test": "node --test tests/domain/rules.test.js tests/application/services.test.js"
+    "test": "node --test tests/domain/rules.test.js tests/application/services.test.js tests/application/login.test.js tests/e2e/happy-path.test.js"
   },
   "dependencies": {
     "mongodb": "^7.8.0"

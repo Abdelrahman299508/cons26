@@ -69,8 +69,8 @@ test("only a manager of the project can delete it", () => {
   assert.equal(project.name, "Bridge");
 });
 
-test("a project can include seven members and no more", () => {
-  const names = ["Sam", "Noah", "Mia", "Leo", "Ivy", "Omar", "Ren"];
+test("a project can include fifteen members and no more", () => {
+  const names = Array.from({ length: 15 }, (_, index) => `Member ${index + 1}`);
   const accepted = createProject({
     name: "Bridge",
     members: [
@@ -79,7 +79,7 @@ test("a project can include seven members and no more", () => {
     ],
   });
   assert.equal(accepted.ok, true);
-  assert.equal(accepted.value.members.filter((member) => member.role === Role.MEMBER).length, 7);
+  assert.equal(accepted.value.members.filter((member) => member.role === Role.MEMBER).length, 15);
 
   const rejected = createProject({
     name: "Bridge",
@@ -89,7 +89,34 @@ test("a project can include seven members and no more", () => {
       { name: "Eve", role: Role.MEMBER },
     ],
   });
-  assert.deepEqual(rejected, { ok: false, error: "A project can have at most seven members" });
+  assert.deepEqual(rejected, { ok: false, error: "A project can have at most 15 members" });
+});
+
+test("only the manager who created a project can delete it, and an admin can delete any project", () => {
+  const created = createProject({
+    name: "Yard",
+    createdById: "manager-1",
+    members: [
+      { name: "Ada", role: Role.MANAGER, userId: "manager-1" },
+      { name: "Sam", role: Role.MEMBER, userId: "member-1" },
+    ],
+  });
+  assert.equal(created.ok, true);
+  const { project, members } = created.value;
+  const ada = members.find((member) => member.name === "Ada");
+  const otherManager = {
+    id: "membership-2",
+    userId: "manager-2",
+    role: Role.MANAGER,
+    projectId: project.id,
+    name: "Bob",
+  };
+  const admin = { id: "admin", role: Role.ADMIN, name: "Admin" };
+
+  assert.equal(deleteProject({ project, actor: otherManager }).ok, false);
+  assert.equal(deleteProject({ project, actor: ada }).ok, true);
+  assert.equal(deleteProject({ project, actor: admin }).ok, true);
+  assert.equal(project.name, "Yard");
 });
 
 test("a project without a manager is rejected", () => {
@@ -172,6 +199,10 @@ test("a task can be assigned only to a member of its project", () => {
   const accepted = assignTask({ task, actor: manager, assignee: member });
   assert.equal(accepted.ok, true);
   assert.equal(accepted.value.assigneeId, member.id);
+  assert.equal(task.assigneeId, null);
+
+  const managerAssignee = assignTask({ task, actor: manager, assignee: manager });
+  assert.equal(managerAssignee.ok, false);
   assert.equal(task.assigneeId, null);
 });
 

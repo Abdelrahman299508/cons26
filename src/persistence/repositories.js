@@ -6,6 +6,7 @@ const {
   MemberRepository,
   TaskRepository,
   CommentRepository,
+  UserRepository,
 } = require("../domain/repositories");
 const { loadEnv } = require("./loadEnv");
 
@@ -37,6 +38,11 @@ class MongoProjectRepository extends ProjectRepository {
     return documents.map(fromDocument);
   }
 
+  async findByCreatedById(createdById) {
+    const documents = await this.collection.find({ createdById }).sort({ name: 1 }).toArray();
+    return documents.map(fromDocument);
+  }
+
   async deleteById(id) {
     await this.collection.deleteOne({ id });
   }
@@ -59,6 +65,11 @@ class MongoMemberRepository extends MemberRepository {
 
   async findByProjectId(projectId) {
     const documents = await this.collection.find({ projectId }).toArray();
+    return documents.map(fromDocument);
+  }
+
+  async findByUserId(userId) {
+    const documents = await this.collection.find({ userId }).toArray();
     return documents.map(fromDocument);
   }
 
@@ -106,6 +117,35 @@ class MongoTaskRepository extends TaskRepository {
   }
 }
 
+class MongoUserRepository extends UserRepository {
+  constructor(collection) {
+    super();
+    this.collection = collection;
+  }
+
+  async insert(user) {
+    await this.collection.insertOne({ ...user });
+    return user;
+  }
+
+  async findById(id) {
+    return fromDocument(await this.collection.findOne({ id }));
+  }
+
+  async findByEmail(email) {
+    return fromDocument(await this.collection.findOne({ email: String(email || "").toLowerCase() }));
+  }
+
+  async findByRole(role) {
+    const documents = await this.collection.find({ role }).sort({ name: 1 }).toArray();
+    return documents.map(fromDocument);
+  }
+
+  async count() {
+    return this.collection.countDocuments();
+  }
+}
+
 class MongoCommentRepository extends CommentRepository {
   constructor(collection) {
     super();
@@ -141,15 +181,20 @@ async function createRepositories() {
   const members = db.collection("members");
   const tasks = db.collection("tasks");
   const comments = db.collection("comments");
+  const users = db.collection("users");
 
   await projects.createIndex({ id: 1 }, { unique: true });
+  await projects.createIndex({ createdById: 1 });
   await members.createIndex({ id: 1 }, { unique: true });
   await members.createIndex({ projectId: 1 });
+  await members.createIndex({ userId: 1 });
   await tasks.createIndex({ id: 1 }, { unique: true });
   await tasks.createIndex({ projectId: 1 });
   await tasks.createIndex({ assigneeId: 1, dueDate: 1 });
   await comments.createIndex({ id: 1 }, { unique: true });
   await comments.createIndex({ taskId: 1, createdAt: 1 });
+  await users.createIndex({ id: 1 }, { unique: true });
+  await users.createIndex({ email: 1 }, { unique: true });
 
   return {
     client,
@@ -157,6 +202,7 @@ async function createRepositories() {
     members: new MongoMemberRepository(members),
     tasks: new MongoTaskRepository(tasks),
     comments: new MongoCommentRepository(comments),
+    users: new MongoUserRepository(users),
     close: () => client.close(),
   };
 }
@@ -167,4 +213,5 @@ module.exports = {
   MongoMemberRepository,
   MongoTaskRepository,
   MongoCommentRepository,
+  MongoUserRepository,
 };

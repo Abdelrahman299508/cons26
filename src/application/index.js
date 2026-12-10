@@ -10,6 +10,9 @@ const { makeAddComment } = require("./addComment");
 const { makeLoadBoard } = require("./loadBoard");
 const { makeListMyTasks } = require("./listMyTasks");
 const { makeListProjects } = require("./listProjects");
+const { makeListHome } = require("./listHome");
+const { makeLogin, makeCurrentUser } = require("./login");
+const { makeLoadActor } = require("./actor");
 
 function createApplication(repositories) {
   return {
@@ -23,6 +26,10 @@ function createApplication(repositories) {
     loadBoard: makeLoadBoard(repositories),
     listMyTasks: makeListMyTasks(repositories),
     listProjects: makeListProjects(repositories),
+    listHome: makeListHome(repositories),
+    login: makeLogin(repositories),
+    currentUser: makeCurrentUser(repositories),
+    loadActor: makeLoadActor(repositories),
   };
 }
 

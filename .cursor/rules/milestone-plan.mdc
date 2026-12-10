@@ -10,7 +10,7 @@ alwaysApply: true
 - Layered architecture: Interface, Application, Domain, Persistence. One Node.js application and one MongoDB database named `taskboard`.
 - The MongoDB connection string lives in `.env` as `MONGODB_URI`. Only the persistence layer reads it. Never commit `.env`.
 - The domain defines repository interfaces. Persistence implements them and never calls the domain. The domain does not depend on the database or the screens.
-- Beta scope is FR1–FR6 and NFR1–NFR7, traced to US1–US6. Login and sign-up stay out of scope. The user picks which project member they are acting as. Each member has a role of manager or member.
+- Beta scope is FR1–FR6 and NFR1–NFR7, traced to US1–US6. The evaluation required login and forbade sign-up. Nineteen accounts are seeded once: one admin, three managers, and fifteen members. The app opens on the login page. An admin can view and manage every project. A manager can create projects, delete only projects that manager created, and choose assignees from the prepared member accounts. A member sees only projects they were added to and the tasks assigned to them. Each project membership still has a role of manager or member.
 - Only the assigned member changes a task, and only To Do, then In Progress, then Done. A rejected change leaves the stored status unchanged.
 - A task needs a title and a due date, belongs to exactly one project, and can be assigned only to a member of that project.
 - Comments keep author, text, and time, are immutable once saved, and are shown in creation order.

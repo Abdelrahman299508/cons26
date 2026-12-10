@@ -1,17 +1,19 @@
 "use strict";
 
 const rules = require("../domain/rules");
+const { makeLoadActor, actorMissing } = require("./actor");
 
-function makeDeleteProject({ projects, members, tasks, comments }) {
-  return async function deleteProject({ actorId, projectId }) {
+function makeDeleteProject({ projects, members, tasks, comments, users }) {
+  const loadActor = makeLoadActor({ members, users });
+  return async function deleteProject({ actorId, userId, projectId }) {
     const project = await projects.findById(projectId);
     if (!project) {
       return { ok: false, error: "Project not found" };
     }
 
-    const actor = await members.findById(actorId);
+    const actor = await loadActor({ actorId, userId, projectId });
     if (!actor) {
-      return { ok: false, error: "Member not found" };
+      return actorMissing(userId);
     }
 
     const result = rules.deleteProject({ project, actor });

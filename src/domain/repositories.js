@@ -17,6 +17,10 @@ class ProjectRepository {
     notImplemented();
   }
 
+  async findByCreatedById() {
+    notImplemented();
+  }
+
   async deleteById() {
     notImplemented();
   }
@@ -32,6 +36,10 @@ class MemberRepository {
   }
 
   async findByProjectId() {
+    notImplemented();
+  }
+
+  async findByUserId() {
     notImplemented();
   }
 
@@ -70,6 +78,28 @@ class TaskRepository {
   }
 }
 
+class UserRepository {
+  async insert() {
+    notImplemented();
+  }
+
+  async findById() {
+    notImplemented();
+  }
+
+  async findByEmail() {
+    notImplemented();
+  }
+
+  async findByRole() {
+    notImplemented();
+  }
+
+  async count() {
+    notImplemented();
+  }
+}
+
 class CommentRepository {
   async insert() {
     notImplemented();
@@ -89,4 +119,5 @@ module.exports = {
   MemberRepository,
   TaskRepository,
   CommentRepository,
+  UserRepository,
 };

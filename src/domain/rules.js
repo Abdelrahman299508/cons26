@@ -75,15 +75,16 @@ function requireDueDate(value, today = calendarToday()) {
 }
 
 function isManagerOf(actor, projectId) {
-  return Boolean(
-    actor &&
-      projectId &&
-      actor.role === Role.MANAGER &&
-      actor.projectId === projectId
-  );
+  if (!actor || !projectId) {
+    return false;
+  }
+  if (actor.role === Role.ADMIN) {
+    return true;
+  }
+  return actor.role === Role.MANAGER && actor.projectId === projectId;
 }
 
-function createMember({ id, name, role, projectId }) {
+function createMember({ id, name, role, projectId, userId }) {
   const memberName = requireText(name, "Member name is required");
   if (!memberName.ok) {
     return memberName;
@@ -99,10 +100,11 @@ function createMember({ id, name, role, projectId }) {
     name: memberName.value,
     role,
     projectId,
+    userId: typeof userId === "string" && userId.trim() ? userId.trim() : null,
   });
 }
 
-function createProject({ name, members }) {
+function createProject({ name, members, createdById }) {
   const projectName = requireText(name, "Project name is required");
   if (!projectName.ok) {
     return projectName;
@@ -125,11 +127,15 @@ function createProject({ name, members }) {
   }
   const memberCount = builtMembers.filter((member) => member.role === Role.MEMBER).length;
   if (memberCount > MAX_MEMBERS) {
-    return fail("A project can have at most seven members");
+    return fail(`A project can have at most ${MAX_MEMBERS} members`);
   }
 
   return ok({
-    project: { id: projectId, name: projectName.value },
+    project: {
+      id: projectId,
+      name: projectName.value,
+      createdById: typeof createdById === "string" && createdById.trim() ? createdById.trim() : null,
+    },
     members: builtMembers,
   });
 }
@@ -137,6 +143,15 @@ function createProject({ name, members }) {
 function deleteProject({ project, actor }) {
   if (!project || !project.id) {
     return fail("Project not found");
+  }
+  if (actor && actor.role === Role.ADMIN) {
+    return ok({ id: project.id });
+  }
+  if (project.createdById) {
+    if (actor && actor.role === Role.MANAGER && actor.userId === project.createdById) {
+      return ok({ id: project.id });
+    }
+    return fail("Only the manager who created this project can delete it");
   }
   if (!isManagerOf(actor, project.id)) {
     return fail("Only a manager of this project can delete it");
@@ -177,7 +192,7 @@ function assignTask({ task, actor, assignee }) {
   if (!isManagerOf(actor, task.projectId)) {
     return fail("Only a manager of this project can assign a task");
   }
-  if (!assignee || !assignee.id || assignee.projectId !== task.projectId) {
+  if (!assignee || !assignee.id || assignee.projectId !== task.projectId || assignee.role !== Role.MEMBER) {
     return fail("Assignee must be a member of this project");
   }
   return ok({ ...task, assigneeId: assignee.id });
@@ -209,7 +224,8 @@ function addComment({ task, author, text, time }) {
   if (!task || !task.id || !task.projectId) {
     return fail("Task must belong to one project");
   }
-  if (!author || !author.id || author.projectId !== task.projectId) {
+  const onProject = author && author.role === Role.ADMIN ? Boolean(author.id) : Boolean(author && author.id && author.projectId === task.projectId);
+  if (!onProject) {
     return fail("Comment author must be a member of this project");
   }
   const body = requireText(text, "Comment text is required");

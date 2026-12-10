@@ -99,7 +99,7 @@ test("a rejected task is not stored", async () => {
   const rejected = await app.addTask({
     actorId: manager.id,
     title: "  ",
-    dueDate: "2026-12-01",
+    dueDate: "2027-01-15",
     projectId: created.value.project.id,
   });
 
@@ -123,7 +123,7 @@ test("a rejected status change leaves the stored status unchanged", async () => 
   const task = await app.addTask({
     actorId: manager.id,
     title: "Set the beams",
-    dueDate: "2026-12-01",
+    dueDate: "2027-01-15",
     projectId: created.value.project.id,
   });
   await app.assignTask({ actorId: manager.id, taskId: task.value.id, assigneeId: member.id });
@@ -157,7 +157,7 @@ test("an accepted status change is saved and the board groups it", async () => {
   const task = await app.addTask({
     actorId: manager.id,
     title: "Set the beams",
-    dueDate: "2026-12-01",
+    dueDate: "2027-01-15",
     projectId,
   });
   await app.assignTask({ actorId: manager.id, taskId: task.value.id, assigneeId: member.id });
@@ -199,7 +199,7 @@ test("a manager can delete a task and its comments, and a member cannot", async 
     actorId: manager.id,
     projectId,
     title: "Scrap the formwork",
-    dueDate: "2026-12-25",
+    dueDate: "2027-01-15",
   });
   await app.assignTask({ actorId: manager.id, taskId: task.value.id, assigneeId: member.id });
   await app.addComment({ actorId: member.id, taskId: task.value.id, text: "Noted" });
@@ -242,7 +242,7 @@ test("a manager can delete the whole project, and a member cannot", async () => 
     actorId: manager.id,
     projectId,
     title: "Clear the yard",
-    dueDate: "2026-12-25",
+    dueDate: "2027-01-15",
   });
   await app.addComment({ actorId: member.id, taskId: task.value.id, text: "Started" });
 
